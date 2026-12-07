@@ -1,10 +1,46 @@
 [gd_scene format=3 uid="uid://gvtrnn10kxyk"]
 
 [ext_resource type="Script" uid="uid://cw1i8vlckbp5d" path="res://scripts/player.gd" id="1_8afob"]
+[ext_resource type="Material" uid="uid://pdql7s11pwc6" path="res://assets/materials/mat_cloth_cream.tres" id="2_gmlin"]
+[ext_resource type="Material" uid="uid://c0gc7j6hj2qga" path="res://assets/materials/mat_glove_teal.tres" id="3_lvxji"]
+[ext_resource type="Material" uid="uid://cbkbdgfgqap2s" path="res://assets/materials/mat_trouser_sand.tres" id="4_p47bc"]
+[ext_resource type="Material" uid="uid://ba5uww5wuknpk" path="res://assets/materials/mat_shoe_brown.tres" id="5_75vfm"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wra14"]
 radius = 0.4
 height = 1.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_wra14"]
+material = ExtResource("2_gmlin")
+size = Vector3(0.11, 0.11, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_was4f"]
+material = ExtResource("3_lvxji")
+size = Vector3(0.1, 0.13, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p6na8"]
+material = ExtResource("2_gmlin")
+size = Vector3(0.11, 0.11, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qbj6m"]
+material = ExtResource("3_lvxji")
+size = Vector3(0.1, 0.13, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cgv8x"]
+material = ExtResource("4_p47bc")
+size = Vector3(0.08, 0.34, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_58w6k"]
+material = ExtResource("5_75vfm")
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e7adn"]
+material = ExtResource("4_p47bc")
+size = Vector3(0.08, 0.34, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aycxj"]
+material = ExtResource("5_75vfm")
+size = Vector3(0.1, 0.1, 0.1)
 
 [node name="Player" type="CharacterBody3D" unique_id=1392042567]
 script = ExtResource("1_8afob")
@@ -17,6 +53,34 @@ shape = SubResource("CapsuleShape3D_wra14")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=839137304]
+
+[node name="Arms" type="Node3D" parent="Head" unique_id=407238184]
+
+[node name="LeftArm" type="Node3D" parent="Head/Arms" unique_id=1451162073]
+transform = Transform3D(0.9781476, 0, -0.2079117, 0, 1, 0, 0.2079117, 0, 0.9781476, -0.27, -0.16, -0.06)
+
+[node name="ForearmL" type="MeshInstance3D" parent="Head/Arms/LeftArm" unique_id=1959643696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wra14")
+
+[node name="HandL" type="MeshInstance3D" parent="Head/Arms/LeftArm" unique_id=2115377827]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, -0.42)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_was4f")
+
+[node name="RightArm" type="Node3D" parent="Head/Arms" unique_id=508565946]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 0.27, -0.16, -0.06)
+
+[node name="ForearmR" type="MeshInstance3D" parent="Head/Arms/RightArm" unique_id=1610309871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.18)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_p6na8")
+
+[node name="HandR" type="MeshInstance3D" parent="Head/Arms/RightArm" unique_id=371267983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.015, -0.42)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qbj6m")
 
 [node name="RayVaultLow" type="RayCast3D" parent="." unique_id=1409261595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.2)
@@ -33,3 +97,29 @@ target_position = Vector3(-0.9, 0, 0)
 [node name="RayVaultRight" type="RayCast3D" parent="." unique_id=429316556]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 target_position = Vector3(0.9, 0, 0)
+
+[node name="LegPivotL" type="Node3D" parent="." unique_id=1647899369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.78, 0)
+
+[node name="LegL" type="MeshInstance3D" parent="LegPivotL" unique_id=1992271201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.579, 0.137)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cgv8x")
+
+[node name="ShoeL" type="MeshInstance3D" parent="LegPivotL" unique_id=1279019721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0.11435424)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_58w6k")
+
+[node name="LegPivotR" type="Node3D" parent="." unique_id=1361391374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.78, 0)
+
+[node name="LegR" type="MeshInstance3D" parent="LegPivotR" unique_id=178100699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.57935643, 0.137)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_e7adn")
+
+[node name="ShoeR" type="MeshInstance3D" parent="LegPivotR" unique_id=2016467221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0.114)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_aycxj")

@@ -34,7 +34,13 @@ extends CharacterBody3D
 @onready var vault_ray_high: RayCast3D = $RayVaultHigh
 @onready var wall_ray_left: RayCast3D = $RayVaultLeft
 @onready var wall_ray_right: RayCast3D = $RayVaultRight
+@onready var arm_left: Node3D = $Head/Arms/LeftArm
+@onready var arm_right: Node3D = $Head/Arms/RightArm
+@onready var leg_left: Node3D = $LegPivotL
+@onready var leg_right: Node3D = $LegPivotR
 
+var arm_swing: float = 0.0
+var leg_phase: float = 0.0
 var air_time: float = 0.0
 var jump_buffer: float = 0.0
 var vault_cooldown: float = 0.0
@@ -108,6 +114,8 @@ func _physics_process(delta: float) -> void:
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	var speed_ratio:float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	cam.fov = lerpf(cam.fov, base_fov + sprint_fov_boost * speed_ratio, 10.0 * delta)
+	_update_arms(delta)
+	_update_legs(delta)
 	
 func _normal_movement(delta: float, input_dir: Vector2) -> void:
 	if not is_on_floor():
@@ -126,7 +134,43 @@ func _normal_movement(delta: float, input_dir: Vector2) -> void:
 	
 	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta)
+
+func _update_arms(delta: float) -> void:
+	var target_l: float = 0.0
+	var target_r: float = 0.0
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	var ratio: float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	
+	if is_on_floor():
+		arm_swing += delta * (6.0 + 8.0 * ratio)
+		var swing: float = sin(arm_swing) * (0.18 + 0.5 * ratio)
+		target_l = swing
+		target_r = -swing
+	else:
+		target_l = 0.55
+		target_r = 0.55 
+		
+	arm_left.rotation.x = lerpf(arm_left.rotation.x, target_l, 10.0 * delta)
+	arm_right.rotation.x = lerpf(arm_right.rotation.x, target_r, 10.0 * delta)
+
+func _update_legs(delta: float) -> void:
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	var ratio: float = clampf(h_speed / sprint_speed, 0.0, 1.0)
+	var target_l: float = 0.0
+	var target_r: float = 0.0
+	
+	if is_on_floor() and h_speed > 0.5:
+		leg_phase += delta * (5.0 + 9.0 * ratio)
+		var swing: float = sin(leg_phase) * (0.22 + 0.6 * ratio)
+		target_l = swing
+		target_r = -swing
+	elif not is_on_floor():
+		target_l = 0.45
+		target_r = -0.25
+		
+	leg_left.rotation.x = lerpf(leg_left.rotation.x, target_l, 12.0 * delta)
+	leg_right.rotation.x = lerpf(leg_right.rotation.x, target_r, 12.0 * delta)
+
 func _try_vault(input_dir: Vector2) -> void:
 	if vault_cooldown > 0.0 or not is_on_floor():
 		return
@@ -149,7 +193,7 @@ func _try_vault(input_dir: Vector2) -> void:
 func _try_start_wall_run(input_dir: Vector2) -> void:
 	if is_on_floor():
 		return
-	if input_dir.y > 0.3:
+	if input_dir.y > -0.3:
 		return
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	if h_speed < wall_min_speed:
@@ -166,7 +210,7 @@ func _try_start_wall_run(input_dir: Vector2) -> void:
 		var n: Vector3 = wall_ray_right.get_collision_normal()
 		if absf(n.y) < 0.2 and n.dot(last_wall_normal) < 0.9:
 			wall_normal = n
-			walk_speed = 1.0
+			wall_side = 1.0
 			found = true
 	if not found:
 		return

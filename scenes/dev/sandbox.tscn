@@ -5,7 +5,7 @@
 [sub_resource type="BoxMesh" id="BoxMesh_wra14"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p6na8"]
-albedo_color = Color(0.7882353, 0.64705884, 0.41568628, 1)
+albedo_color = Color(1, 1, 0.7058824, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_was4f"]
 
@@ -28,12 +28,12 @@ sky = SubResource("Sky_was4f")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=551399396]
-transform = Transform3D(24, 0, 0, 0, 0.5, 0, 0, 0, 24, 0, 0, 0)
+transform = Transform3D(100, 0, 0, 0, 0.5, 0, 0, 0, 100, 0, 0, 0)
 mesh = SubResource("BoxMesh_wra14")
 surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=1283863924]
-transform = Transform3D(24, 0, 0, 0, 0.5, 0, 0, 0, 24, 0, 0, 0)
+transform = Transform3D(100, 0, 0, 0, 0.5, 0, 0, 0, 100, 0, 0, 0)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="box1" type="StaticBody3D" parent="." unique_id=461556416]
