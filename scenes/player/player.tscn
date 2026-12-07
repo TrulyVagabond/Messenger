@@ -17,3 +17,19 @@ shape = SubResource("CapsuleShape3D_wra14")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=839137304]
+
+[node name="RayVaultLow" type="RayCast3D" parent="." unique_id=1409261595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.2)
+target_position = Vector3(0, 0, -1)
+
+[node name="RayVaultHigh" type="RayCast3D" parent="." unique_id=292932979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -0.2)
+target_position = Vector3(0, 0, -1)
+
+[node name="RayVaultLeft" type="RayCast3D" parent="." unique_id=19820419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+target_position = Vector3(-0.9, 0, 0)
+
+[node name="RayVaultRight" type="RayCast3D" parent="." unique_id=429316556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+target_position = Vector3(0.9, 0, 0)

@@ -60,6 +60,42 @@ surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
 transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 6, 0.5, -6)
 shape = SubResource("BoxShape3D_was4f")
 
+[node name="VaultWall" type="StaticBody3D" parent="." unique_id=1380362329]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.45, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VaultWall" unique_id=897948662]
+transform = Transform3D(2, 0, 0, 0, 0.9, 0, 0, 0, 0.4, 0, 0, 0)
+mesh = SubResource("BoxMesh_wra14")
+surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="VaultWall" unique_id=672669602]
+transform = Transform3D(2, 0, 0, 0, 0.9, 0, 0, 0, 0.4, 0, 0, 0)
+shape = SubResource("BoxShape3D_was4f")
+
+[node name="TallWall" type="StaticBody3D" parent="." unique_id=69581043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4256892, 1, -3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TallWall" unique_id=488497322]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.4, -0.39218616, 0, 0)
+mesh = SubResource("BoxMesh_wra14")
+surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TallWall" unique_id=2061687408]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.4, 0, 0, 0)
+shape = SubResource("BoxShape3D_was4f")
+
+[node name="RunwayWall" type="StaticBody3D" parent="." unique_id=548610497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2, -7)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RunwayWall" unique_id=1065713769]
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 10, 0, 0, 0)
+mesh = SubResource("BoxMesh_wra14")
+surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RunwayWall" unique_id=1564652242]
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 10, 0, 0, 0)
+shape = SubResource("BoxShape3D_was4f")
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=158258944]
 transform = Transform3D(0.81915206, 0.4055798, -0.4055798, 0, 0.70710677, 0.70710677, 0.57357645, -0.579228, 0.579228, 0, 0, 0)
 light_color = Color(1, 0.9098039, 0.7529412, 1)
@@ -71,3 +107,9 @@ environment = SubResource("Environment_wra14")
 
 [node name="Player" parent="." unique_id=1392042567 instance=ExtResource("1_l2nv2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 6)
+walk_speed = 4.0
+sprint_speed = 14.0
+gravity = 35.0
+mouse_sensitivity = 0.003
+sprint_fov_boost = 15.0
+vault_up_speed = 8.0

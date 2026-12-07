@@ -11,11 +11,48 @@ extends CharacterBody3D
 @export var base_fov: float = 75.0
 @export var sprint_fov_boost: float = 10.0
 
+@export var coyote_time: float = 0.12
+@export var jump_buffer_time: float = 0.12
+@export var vault_min_speed: float = 4.0
+@export var vault_up_speed: float = 6.0
+@export var vault_forward_speed: float = 7.0
+
+@export var wall_min_speed: float = 4.0
+@export var wall_run_speed: float = 9.0
+@export var wall_run_gravity: float = 3.5
+@export var wall_run_max_time: float = 1.6
+@export var wall_jump_up: float = 7.0
+@export var wall_jump_away: float = 6.0
+@export var wall_jump_camera_tilt: float = 12.0
+
+@export var landing_dip_strength: float = 0.25
+@export var landing_dip_speed: float = 8.0
+
 @onready var head: Node3D = $Head
 @onready var cam: Camera3D = $Head/Camera3D
+@onready var vault_ray_low: RayCast3D = $RayVaultLow
+@onready var vault_ray_high: RayCast3D = $RayVaultHigh
+@onready var wall_ray_left: RayCast3D = $RayVaultLeft
+@onready var wall_ray_right: RayCast3D = $RayVaultRight
+
+var air_time: float = 0.0
+var jump_buffer: float = 0.0
+var vault_cooldown: float = 0.0
+var was_on_floor: bool = true
+var peak_fall_speed: float = 0.0
+var dip_offset: float = 0.0
+var head_base_y: float = 0.0
+var is_wall_running: bool = false
+var wall_normal: Vector3 = Vector3.ZERO
+var wall_side: float = 0.0
+var wall_time: float = 0.0
+var last_wall_normal: Vector3 = Vector3.ZERO
+var spawn_point: Vector3
 
 func _ready() -> void:
+	spawn_point = global_position
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	head_base_y = head.position.y
 	
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -30,24 +67,152 @@ func _unhandled_input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
 func _physics_process(delta: float) -> void:
-	if not is_on_floor():
-		velocity.y -= gravity * delta
-		
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = sqrt(2.0 * gravity * jump_height)
-		
+	jump_buffer = jump_buffer_time if Input.is_action_just_pressed("jump") else maxf(jump_buffer - delta, 0.0)
+	vault_cooldown = maxf(vault_cooldown - delta, 0.0)
+	
+	if is_on_floor():
+		air_time = 0.0
+		last_wall_normal = Vector3.ZERO
+	else:
+		air_time += delta
+
 	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-	
-	var target_speed: float = sprint_speed if Input.is_action_pressed("sprint") else walk_speed
-	var target_velocity: Vector3 = direction * target_speed
-	var acceleration: float = ground_acceleration if is_on_floor() else air_acceleration
-	
-	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
-	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
+
+	if is_wall_running:
+		_update_wall_run(delta, input_dir)
+	else:
+		_try_vault(input_dir)
+		_try_start_wall_run(input_dir)
+		if not is_wall_running:
+			_normal_movement(delta, input_dir)
 	
 	move_and_slide()
 	
-	var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
-	var speed_ratio: float = clampf(horizontal_speed / sprint_speed, 0.0, 1.0)
+	if not is_on_floor():
+		peak_fall_speed = maxf(peak_fall_speed, -velocity.y)
+	if was_on_floor == false and is_on_floor() == true:
+		dip_offset = -landing_dip_strength * clampf(peak_fall_speed / 15.0, 0.35, 1.0)
+		peak_fall_speed = 0.0
+	was_on_floor = is_on_floor()
+	
+	if global_position.y < -10.0:
+		global_position = spawn_point
+		velocity = Vector3.ZERO
+	
+	dip_offset = lerpf(dip_offset, 0.0, landing_dip_speed * delta)
+	head.position.y = head_base_y + dip_offset
+	
+	var tilt_target: float = deg_to_rad(wall_jump_camera_tilt) * wall_side if is_wall_running else 0.0
+	cam.rotation.z = lerpf(cam.rotation.z, tilt_target, 8.0 * delta)
+	
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	var speed_ratio:float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	cam.fov = lerpf(cam.fov, base_fov + sprint_fov_boost * speed_ratio, 10.0 * delta)
+	
+func _normal_movement(delta: float, input_dir: Vector2) -> void:
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+		
+	var can_jump: bool = is_on_floor() or air_time <= coyote_time
+	if jump_buffer > 0.0 and can_jump:
+		velocity.y = sqrt(2.0 * gravity * jump_height)
+		jump_buffer = 0.0
+		air_time = coyote_time + 1.0
+	
+	var direction: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+	var target_speed: float = sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	var target_velocity: Vector3 = direction * target_speed
+	var accel: float = ground_acceleration if is_on_floor() else air_acceleration
+	
+	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta)
+	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta)
+	
+func _try_vault(input_dir: Vector2) -> void:
+	if vault_cooldown > 0.0 or not is_on_floor():
+		return
+	if input_dir.y > -0.3:
+		return
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	if h_speed < vault_min_speed:
+		return
+	if not vault_ray_low.is_colliding():
+		return
+	if vault_ray_high.is_colliding():
+		return
+	
+	velocity.y = vault_up_speed
+	var forward: Vector3 = -global_transform.basis.z
+	velocity.x = forward.x * vault_forward_speed
+	velocity.z = forward.z * vault_forward_speed
+	vault_cooldown = 0.35
+	
+func _try_start_wall_run(input_dir: Vector2) -> void:
+	if is_on_floor():
+		return
+	if input_dir.y > 0.3:
+		return
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	if h_speed < wall_min_speed:
+		return
+		
+	var found: bool = false
+	if wall_ray_left.is_colliding():
+		var n: Vector3 = wall_ray_left.get_collision_normal()
+		if absf(n.y) < 0.2 and n.dot(last_wall_normal) < 0.9:
+			wall_normal = n
+			wall_side = -1.0
+			found = true
+	if not found and wall_ray_right.is_colliding():
+		var n: Vector3 = wall_ray_right.get_collision_normal()
+		if absf(n.y) < 0.2 and n.dot(last_wall_normal) < 0.9:
+			wall_normal = n
+			walk_speed = 1.0
+			found = true
+	if not found:
+		return
+		
+	is_wall_running = true
+	wall_time = 0.0
+	velocity.y = maxf(velocity.y, 0.0)
+	
+func _update_wall_run(delta: float, input_dir: Vector2) -> void:
+	wall_time += delta
+	
+	var ray: RayCast3D = wall_ray_left if wall_side < 0.0 else wall_ray_right
+	if not ray.is_colliding():
+		_end_wall_run()
+		return
+	wall_normal = ray.get_collision_normal()
+	
+	var along: Vector3 = wall_normal.cross(Vector3.UP).normalized()
+	if along.dot(velocity) < 0.0:
+		along = -along
+	
+	if jump_buffer > 0.0:
+		var keep_speed: float = Vector2(velocity.x, velocity.z).length() * 0.8
+		velocity.x = wall_normal.x * wall_jump_away + along.x * keep_speed
+		velocity.z = wall_normal.z * wall_jump_away + along.z * keep_speed
+		velocity.y = wall_jump_up
+		jump_buffer = 0.0
+		_end_wall_run()
+		return
+		
+	if input_dir.y > -0.3 or is_on_floor() or wall_time > wall_run_max_time:
+		_end_wall_run()
+		return
+	if Vector2(velocity.x, velocity.z).length() < wall_min_speed:
+		_end_wall_run()
+		return
+	
+	velocity.y = maxf(velocity.y - wall_run_gravity * delta, -3.0)
+	velocity.x = move_toward(velocity.x, along.x * wall_run_speed, 10.0 * delta)
+	velocity.z = move_toward(velocity.z, along.z * wall_run_speed, 10.0 * delta)
+	
+	velocity.x += -wall_normal.x * 2.0 * delta
+	velocity.z += -wall_normal.z * 2.0 * delta
+	
+func _end_wall_run() -> void:
+	is_wall_running = false
+	last_wall_normal = wall_normal
+	wall_time = 0.0
+	wall_side = 0.0
