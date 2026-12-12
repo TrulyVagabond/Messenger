@@ -5,13 +5,15 @@
 [sub_resource type="BoxMesh" id="BoxMesh_wra14"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p6na8"]
-albedo_color = Color(1, 1, 0.7058824, 1)
+albedo_color = Color(0, 0, 0, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_was4f"]
 
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_l2nv2"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_p6na8"]
-sky_top_color = Color(0.36078432, 0.49803922, 0.72156864, 1)
-sky_horizon_color = Color(0.9137255, 0.78431374, 0.60784316, 1)
+sky_top_color = Color(0.36078432, 0.5803922, 1, 1)
+sky_horizon_color = Color(0.9137255, 1, 1, 1)
 ground_bottom_color = Color(0.47843137, 0.36078432, 0.25882354, 1)
 ground_horizon_color = Color(0.84705883, 0.69411767, 0.5137255, 1)
 
@@ -37,7 +39,8 @@ transform = Transform3D(100, 0, 0, 0, 0.5, 0, 0, 0, 100, 0, 0, 0)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="box1" type="StaticBody3D" parent="." unique_id=461556416]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.962214, -0.12641335, -5.0793242)
+physics_material_override = SubResource("PhysicsMaterial_l2nv2")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="box1" unique_id=594486231]
 transform = Transform3D(2, 0, 0, 0, 0.5, 0, 0, 0, 2, 3, 0.25, -3)
@@ -49,7 +52,7 @@ transform = Transform3D(2, 0, 0, 0, 0.5, 0, 0, 0, 2, 3, 0.25, -3)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="box2" type="StaticBody3D" parent="." unique_id=948420285]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.663979, 0.39925528, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="box2" unique_id=318199587]
 transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 6, 0.5, -6)
@@ -61,7 +64,7 @@ transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 2, 6, 0.5, -6)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="VaultWall" type="StaticBody3D" parent="." unique_id=1380362329]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.45, 18.807922)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="VaultWall" unique_id=897948662]
 transform = Transform3D(2, 0, 0, 0, 0.9, 0, 0, 0, 0.4, 0, 0, 0)
@@ -73,7 +76,7 @@ transform = Transform3D(2, 0, 0, 0, 0.9, 0, 0, 0, 0.4, 0, 0, 0)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="TallWall" type="StaticBody3D" parent="." unique_id=69581043]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4256892, 1, -3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4256892, 0.9708605, 24.345886)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TallWall" unique_id=488497322]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.4, -0.39218616, 0, 0)
@@ -81,25 +84,37 @@ mesh = SubResource("BoxMesh_wra14")
 surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TallWall" unique_id=2061687408]
-transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.4, 0, 0, 0)
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 0.4, -0.3980353, 0, 0)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="RunwayWall" type="StaticBody3D" parent="." unique_id=548610497]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2, -7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.117404, 2.703398)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RunwayWall" unique_id=1065713769]
-transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 10, 0, 0, 0)
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 23, 0, 0, 0)
 mesh = SubResource("BoxMesh_wra14")
 surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RunwayWall" unique_id=1564652242]
-transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 10, 0, 0, 0)
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 23, 0, 0, 0)
+shape = SubResource("BoxShape3D_was4f")
+
+[node name="RunwayWall2" type="StaticBody3D" parent="." unique_id=359276898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8327208, 2.117404, -9.25819)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RunwayWall2" unique_id=1231808130]
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 23, 0, 0, 0)
+mesh = SubResource("BoxMesh_wra14")
+surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RunwayWall2" unique_id=1528167317]
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 23, 0, 0, 0)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=158258944]
-transform = Transform3D(0.81915206, 0.4055798, -0.4055798, 0, 0.70710677, 0.70710677, 0.57357645, -0.579228, 0.579228, 0, 0, 0)
+transform = Transform3D(0.8433914, -0.37992823, 0.37992823, 0, 0.7071068, 0.7071068, -0.53729963, -0.59636784, 0.59636784, 0, 0, 0)
 light_color = Color(1, 0.9098039, 0.7529412, 1)
-light_energy = 1.3
+light_energy = 0.745
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1499659143]

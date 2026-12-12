@@ -40,6 +40,7 @@ extends CharacterBody3D
 @onready var leg_right: Node3D = $LegPivotR
 
 var arm_swing: float = 0.0
+var arm_fade: float = 0.0
 var leg_phase: float = 0.0
 var air_time: float = 0.0
 var jump_buffer: float = 0.0
@@ -140,12 +141,13 @@ func _update_arms(delta: float) -> void:
 	var target_r: float = 0.0
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	var ratio: float = clampf(h_speed / sprint_speed, 0.0, 1.0)
+	arm_fade = lerpf(arm_fade, 1.0 if (is_on_floor() or is_wall_running) and h_speed > 0.6 else 0.0, 8.0 * delta)
 	
 	if is_on_floor():
-		arm_swing += delta * (6.0 + 8.0 * ratio)
-		var swing: float = sin(arm_swing) * (0.18 + 0.5 * ratio)
+		arm_swing += delta * (6.0 + 8.0 * ratio) * arm_fade
+		var swing: float = sin(arm_swing) * (0.18 + 0.5 * ratio) * arm_fade
 		target_l = swing
-		target_r = -swing
+		target_r = -swing * 0.92
 	else:
 		target_l = 0.55
 		target_r = 0.55 

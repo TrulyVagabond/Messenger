@@ -26,9 +26,12 @@ size = Vector3(0.11, 0.11, 0.36)
 material = ExtResource("3_lvxji")
 size = Vector3(0.1, 0.13, 0.14)
 
+[sub_resource type="BoxMesh" id="BoxMesh_lja6x"]
+size = Vector3(0.4, 0.7, 0.4)
+
 [sub_resource type="BoxMesh" id="BoxMesh_cgv8x"]
 material = ExtResource("4_p47bc")
-size = Vector3(0.08, 0.34, 0.1)
+size = Vector3(0.15, 1, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_58w6k"]
 material = ExtResource("5_75vfm")
@@ -36,7 +39,7 @@ size = Vector3(0.1, 0.1, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_e7adn"]
 material = ExtResource("4_p47bc")
-size = Vector3(0.08, 0.34, 0.1)
+size = Vector3(0.15, 1, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_aycxj"]
 material = ExtResource("5_75vfm")
@@ -50,7 +53,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_wra14")
 
 [node name="Head" type="Node3D" parent="." unique_id=2126824980]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=839137304]
 
@@ -98,16 +101,20 @@ target_position = Vector3(-0.9, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 target_position = Vector3(0.9, 0, 0)
 
+[node name="Torso" type="MeshInstance3D" parent="." unique_id=1627523044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1367022, 0.4169998)
+mesh = SubResource("BoxMesh_lja6x")
+
 [node name="LegPivotL" type="Node3D" parent="." unique_id=1647899369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.13, 0.78, 0)
 
 [node name="LegL" type="MeshInstance3D" parent="LegPivotL" unique_id=1992271201]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.579, 0.137)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23146772, 0.43003777)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_cgv8x")
 
 [node name="ShoeL" type="MeshInstance3D" parent="LegPivotL" unique_id=1279019721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0.11435424)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68291235, 0.36049104)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_58w6k")
 
@@ -115,11 +122,11 @@ mesh = SubResource("BoxMesh_58w6k")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.13, 0.78, 0)
 
 [node name="LegR" type="MeshInstance3D" parent="LegPivotR" unique_id=178100699]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.57935643, 0.137)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.231, 0.421)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_e7adn")
 
 [node name="ShoeR" type="MeshInstance3D" parent="LegPivotR" unique_id=2016467221]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0.114)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68415093, 0.36820793)
 cast_shadow = 0
 mesh = SubResource("BoxMesh_aycxj")
