@@ -27,6 +27,15 @@ extends CharacterBody3D
 
 @export var landing_dip_strength: float = 0.25
 @export var landing_dip_speed: float = 8.0
+@export var slide_min_speed: float = 6.0
+@export var slide_boost: float = 1.2
+@export var slide_fiction: float = 2.6
+@export var slide_steer: float = 4.0
+@export var slide_max_time: float = 1.6
+@export var slide_jump_up: float = 6.5
+@export var slide_camera_drop: float = 0.65
+@export var bob_amount: float = 0.03
+@export var bob_sway: float = 0.02
 
 @onready var head: Node3D = $Head
 @onready var cam: Camera3D = $Head/Camera3D
@@ -34,10 +43,13 @@ extends CharacterBody3D
 @onready var vault_ray_high: RayCast3D = $RayVaultHigh
 @onready var wall_ray_left: RayCast3D = $RayVaultLeft
 @onready var wall_ray_right: RayCast3D = $RayVaultRight
-@onready var arm_left: Node3D = $Head/Arms/LeftArm
-@onready var arm_right: Node3D = $Head/Arms/RightArm
+#@onready var arm_left: Node3D = $Head/Arms/LeftArm
+#@onready var arm_right: Node3D = $Head/Arms/RightArm
 @onready var leg_left: Node3D = $LegPivotL
 @onready var leg_right: Node3D = $LegPivotR
+@onready var shape_stand: CollisionShape3D = $CollisionShape3D
+@onready var shape_slide: CollisionShape3D = $ShapeSlide
+@onready var ray_ceiling: RayCast3D = $RayCeiling
 
 var arm_swing: float = 0.0
 var arm_fade: float = 0.0
@@ -55,6 +67,13 @@ var wall_side: float = 0.0
 var wall_time: float = 0.0
 var last_wall_normal: Vector3 = Vector3.ZERO
 var spawn_point: Vector3
+var is_sliding: bool = false
+var slide_time: float = 0.0
+var slide_cooldown: float = 0.0
+var slide_want_stand: bool = false
+var slide_offset: float = 0.0
+var bob_phase: float = 0.0
+var bob_fade: float = 0.0
 
 func _ready() -> void:
 	spawn_point = global_position
@@ -152,8 +171,8 @@ func _update_arms(delta: float) -> void:
 		target_l = 0.55
 		target_r = 0.55 
 		
-	arm_left.rotation.x = lerpf(arm_left.rotation.x, target_l, 10.0 * delta)
-	arm_right.rotation.x = lerpf(arm_right.rotation.x, target_r, 10.0 * delta)
+	#arm_left.rotation.x = lerpf(arm_left.rotation.x, target_l, 10.0 * delta)
+	#arm_right.rotation.x = lerpf(arm_right.rotation.x, target_r, 10.0 * delta)
 
 func _update_legs(delta: float) -> void:
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()

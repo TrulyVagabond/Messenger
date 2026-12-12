@@ -24,6 +24,12 @@ sky_material = SubResource("ProceduralSkyMaterial_p6na8")
 background_mode = 2
 sky = SubResource("Sky_was4f")
 
+[sub_resource type="BoxMesh" id="BoxMesh_l2nv2"]
+size = Vector3(6, 0.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gvqua"]
+size = Vector3(6, 0.4, 2.4)
+
 [node name="Sandbox" type="Node3D" unique_id=1602518852]
 
 [node name="Floor" type="StaticBody3D" parent="." unique_id=2028505391]
@@ -128,3 +134,15 @@ gravity = 35.0
 mouse_sensitivity = 0.003
 sprint_fov_boost = 15.0
 vault_up_speed = 8.0
+
+[node name="LowArch" type="StaticBody3D" parent="." unique_id=1940001440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.627652, -0.8359518, 2)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LowArch" unique_id=2051810346]
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 23, 7.109722, 3.1224594, 0)
+mesh = SubResource("BoxMesh_l2nv2")
+surface_material_override/0 = SubResource("StandardMaterial3D_p6na8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LowArch" unique_id=1247481004]
+transform = Transform3D(0.4, 0, 0, 0, 4, 0, 0, 0, 23, 7.109722, 3.1224594, 0)
+shape = SubResource("BoxShape3D_gvqua")
