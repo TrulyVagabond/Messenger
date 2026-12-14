@@ -95,6 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	jump_buffer = jump_buffer_time if Input.is_action_just_pressed("jump") else maxf(jump_buffer - delta, 0.0)
 	vault_cooldown = maxf(vault_cooldown - delta, 0.0)
+	slide_cooldown = maxf(slide_cooldown - delta, 0.0)
 	
 	if is_on_floor():
 		air_time = 0.0
@@ -106,10 +107,13 @@ func _physics_process(delta: float) -> void:
 
 	if is_wall_running:
 		_update_wall_run(delta, input_dir)
+	elif is_sliding:
+		_update_slide(delta, input_dir)
 	else:
 		_try_vault(input_dir)
 		_try_start_wall_run(input_dir)
-		if not is_wall_running:
+		_try_start_slide()
+		if not is_wall_running and not is_sliding:
 			_normal_movement(delta, input_dir)
 	
 	move_and_slide()
@@ -126,7 +130,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 	
 	dip_offset = lerpf(dip_offset, 0.0, landing_dip_speed * delta)
-	head.position.y = head_base_y + dip_offset
+	slide_offset = lerpf(slide_offset, -slide_camera_drop if is_sliding else 0.0, 10.0 * delta)
+	head.position.y = head_base_y + dip_offset + slide_offset
 	
 	var tilt_target: float = deg_to_rad(wall_jump_camera_tilt) * wall_side if is_wall_running else 0.0
 	cam.rotation.z = lerpf(cam.rotation.z, tilt_target, 8.0 * delta)
@@ -134,6 +139,12 @@ func _physics_process(delta: float) -> void:
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	var speed_ratio:float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	cam.fov = lerpf(cam.fov, base_fov + sprint_fov_boost * speed_ratio, 10.0 * delta)
+	var moving: bool = is_on_floor() and h_speed > 0.5 and not is_sliding
+	bob_fade = lerpf(bob_fade, 1.0 if moving else 0.0, 6.0 * delta)
+	if moving:
+		bob_phase += delta * (7.0 + 7.0 * speed_ratio)
+	cam.position.x = sin(bob_phase) * bob_sway * bob_fade
+	cam.position.y = sin(bob_phase * 2.0) * bob_amount * bob_fade
 	_update_arms(delta)
 	_update_legs(delta)
 	
@@ -155,12 +166,80 @@ func _normal_movement(delta: float, input_dir: Vector2) -> void:
 	velocity.x = move_toward(velocity.x, target_velocity.x, accel * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, accel * delta)
 
+func _try_start_slide() -> void:
+	if slide_cooldown > 0.0 or not is_on_floor():
+		return
+	if not Input.is_action_just_pressed("crouch_slide"):
+		return
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	if h_speed < slide_min_speed:
+		return
+	
+	is_sliding = true
+	slide_time = 0.0
+	slide_want_stand = false
+	
+	var dir: Vector2 = Vector2(velocity.x, velocity.z).normalized()
+	var boost: float = minf(h_speed + slide_boost, 12.0)
+	velocity.x = dir.x * boost
+	velocity.z = dir.y * boost
+	
+	shape_stand.disabled = true
+	shape_slide.disabled = false
+
+func _update_slide(delta: float, input_dir: Vector2) -> void:
+	slide_time += delta
+	
+	if not is_on_floor():
+		_end_slide()
+		return
+		
+	velocity.y -= gravity * delta
+	
+	if jump_buffer > 0.0 and not ray_ceiling.is_colliding():
+		velocity.y = slide_jump_up
+		jump_buffer = 0.0
+		_end_slide()
+		return
+		
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	if not Input.is_action_pressed("crouch_slide") or h_speed < 3.0 or slide_time > slide_max_time:
+		slide_want_stand = true
+		
+	if slide_want_stand and not ray_ceiling.is_colliding():
+		_end_slide()
+		return
+		
+	if ray_ceiling.is_colliding():
+		var crawl: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+		velocity.x = move_toward(velocity.x, crawl.x * 2.5, 6.0 * delta)
+		velocity.z = move_toward(velocity.z, crawl.z * 2.5, 6.0 * delta)
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, slide_fiction * delta)
+		velocity.z = move_toward(velocity.z, 0.0, slide_fiction * delta)
+		var steer: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)) * slide_steer * delta
+		velocity.x += steer.x
+		velocity.z += steer.z
+
+func _end_slide() -> void:
+	is_sliding = false
+	slide_time = 0.0
+	slide_cooldown = 0.35
+	slide_want_stand = false
+	shape_slide.disabled = true
+	shape_stand.disabled = false
+
 func _update_arms(delta: float) -> void:
 	var target_l: float = 0.0
 	var target_r: float = 0.0
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	var ratio: float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	arm_fade = lerpf(arm_fade, 1.0 if (is_on_floor() or is_wall_running) and h_speed > 0.6 else 0.0, 8.0 * delta)
+	
+	if is_sliding:
+		target_l = -0.45
+		target_r = -0.65
+	elif is_on_floor():
 	
 	if is_on_floor():
 		arm_swing += delta * (6.0 + 8.0 * ratio) * arm_fade
@@ -179,8 +258,10 @@ func _update_legs(delta: float) -> void:
 	var ratio: float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	var target_l: float = 0.0
 	var target_r: float = 0.0
-	
-	if is_on_floor() and h_speed > 0.5:
+	if is_sliding:
+		target_l = 1.25
+		target_r = 0.95
+	elif is_on_floor() and h_speed > 0.5:
 		leg_phase += delta * (5.0 + 9.0 * ratio)
 		var swing: float = sin(leg_phase) * (0.22 + 0.6 * ratio)
 		target_l = swing
