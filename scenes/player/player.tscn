@@ -34,38 +34,6 @@ height = 1.0
 
 [node name="Player" type="CharacterBody3D" unique_id=1392042567]
 script = ExtResource("1_8afob")
-walk_speed = null
-sprint_speed = null
-ground_acceleration = null
-air_acceleration = null
-gravity = null
-jump_height = null
-mouse_sensitivity = null
-base_fov = null
-sprint_fov_boost = null
-coyote_time = null
-jump_buffer_time = null
-vault_min_speed = null
-vault_up_speed = null
-vault_forward_speed = null
-wall_min_speed = null
-wall_run_speed = null
-wall_run_gravity = null
-wall_run_max_time = null
-wall_jump_up = null
-wall_jump_away = null
-wall_jump_camera_tilt = null
-landing_dip_strength = null
-landing_dip_speed = null
-slide_min_speed = null
-slide_boost = null
-slide_fiction = null
-slide_steer = null
-slide_max_time = null
-slide_jump_up = null
-slide_camera_drop = null
-bob_amount = null
-bob_sway = null
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=991414390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)

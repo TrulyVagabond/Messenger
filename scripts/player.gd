@@ -10,6 +10,7 @@ extends CharacterBody3D
 @export var mouse_sensitivity: float = 0.0025
 @export var base_fov: float = 75.0
 @export var sprint_fov_boost: float = 10.0
+@export var strafe_lean_deg: float = 3.0
 
 @export var coyote_time: float = 0.12
 @export var jump_buffer_time: float = 0.12
@@ -134,6 +135,7 @@ func _physics_process(delta: float) -> void:
 	head.position.y = head_base_y + dip_offset + slide_offset
 	
 	var tilt_target: float = deg_to_rad(wall_jump_camera_tilt) * wall_side if is_wall_running else 0.0
+	tilt_target -= input_dir.x * deg_to_rad(strafe_lean_deg)
 	cam.rotation.z = lerpf(cam.rotation.z, tilt_target, 8.0 * delta)
 	
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
@@ -240,8 +242,6 @@ func _update_arms(delta: float) -> void:
 		target_l = -0.45
 		target_r = -0.65
 	elif is_on_floor():
-	
-	if is_on_floor():
 		arm_swing += delta * (6.0 + 8.0 * ratio) * arm_fade
 		var swing: float = sin(arm_swing) * (0.18 + 0.5 * ratio) * arm_fade
 		target_l = swing
