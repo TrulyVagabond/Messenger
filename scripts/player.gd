@@ -30,7 +30,7 @@ extends CharacterBody3D
 @export var landing_dip_speed: float = 8.0
 @export var slide_min_speed: float = 6.0
 @export var slide_boost: float = 1.2
-@export var slide_fiction: float = 2.6
+@export var slide_friction: float = 2.6
 @export var slide_steer: float = 4.0
 @export var slide_max_time: float = 1.6
 @export var slide_jump_up: float = 6.5
@@ -44,8 +44,8 @@ extends CharacterBody3D
 @onready var vault_ray_high: RayCast3D = $RayVaultHigh
 @onready var wall_ray_left: RayCast3D = $RayVaultLeft
 @onready var wall_ray_right: RayCast3D = $RayVaultRight
-#@onready var arm_left: Node3D = $Head/Arms/LeftArm
-#@onready var arm_right: Node3D = $Head/Arms/RightArm
+@onready var arms_rig: Node3D = $Head/Arms/arms_rig/ArmsRig
+@onready var arms_anim: AnimationPlayer = $Head/Arms/arms_rig/AnimationPlayer
 @onready var leg_left: Node3D = $LegPivotL
 @onready var leg_right: Node3D = $LegPivotR
 @onready var shape_stand: CollisionShape3D = $CollisionShape3D
@@ -54,6 +54,8 @@ extends CharacterBody3D
 
 var arm_swing: float = 0.0
 var arm_fade: float = 0.0
+var current_anim: StringName = &""
+var rig_base_y: float = 0.0
 var leg_phase: float = 0.0
 var air_time: float = 0.0
 var jump_buffer: float = 0.0
@@ -80,6 +82,7 @@ func _ready() -> void:
 	spawn_point = global_position
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	head_base_y = head.position.y
+	rig_base_y = arms_rig.position.y
 	
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -217,8 +220,8 @@ func _update_slide(delta: float, input_dir: Vector2) -> void:
 		velocity.x = move_toward(velocity.x, crawl.x * 2.5, 6.0 * delta)
 		velocity.z = move_toward(velocity.z, crawl.z * 2.5, 6.0 * delta)
 	else:
-		velocity.x = move_toward(velocity.x, 0.0, slide_fiction * delta)
-		velocity.z = move_toward(velocity.z, 0.0, slide_fiction * delta)
+		velocity.x = move_toward(velocity.x, 0.0, slide_friction * delta)
+		velocity.z = move_toward(velocity.z, 0.0, slide_friction * delta)
 		var steer: Vector3 = (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)) * slide_steer * delta
 		velocity.x += steer.x
 		velocity.z += steer.z
@@ -232,9 +235,25 @@ func _end_slide() -> void:
 	shape_stand.disabled = false
 
 func _update_arms(delta: float) -> void:
+	var h_speed: float = Vector2(velocity.x, velocity.z).length()
+	var next_anim: StringName = &"relax"
+	if is_wall_running:
+		next_anim = &"rest" if wall_side < 0.0 else &"rest"
+	elif is_sliding:
+		next_anim = &"rest"
+	elif not is_on_floor():
+		next_anim = &"rest"
+
+	if next_anim != current_anim:
+		arms_anim.play(next_anim, 0.18)
+		current_anim = next_anim
+	
+	var bob_life: float = sin(bob_phase * 2.0) * 0.012 * bob_fade
+	arms_rig.position.y = lerpf(arms_rig.position.y, rig_base_y + bob_life, 10.0 * delta)
+	arms_rig.position.x = sin(bob_phase) * 0.02 * bob_fade
+	
 	var target_l: float = 0.0
 	var target_r: float = 0.0
-	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	var ratio: float = clampf(h_speed / sprint_speed, 0.0, 1.0)
 	arm_fade = lerpf(arm_fade, 1.0 if (is_on_floor() or is_wall_running) and h_speed > 0.6 else 0.0, 8.0 * delta)
 	
@@ -249,9 +268,6 @@ func _update_arms(delta: float) -> void:
 	else:
 		target_l = 0.55
 		target_r = 0.55 
-		
-	#arm_left.rotation.x = lerpf(arm_left.rotation.x, target_l, 10.0 * delta)
-	#arm_right.rotation.x = lerpf(arm_right.rotation.x, target_r, 10.0 * delta)
 
 func _update_legs(delta: float) -> void:
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
