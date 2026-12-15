@@ -46,6 +46,7 @@ extends CharacterBody3D
 @onready var wall_ray_right: RayCast3D = $RayVaultRight
 @onready var arms_rig: Node3D = $Head/Arms/arms_rig/ArmsRig
 @onready var arms_anim: AnimationPlayer = $Head/Arms/arms_rig/AnimationPlayer
+@onready var king_anim: AnimationPlayer = $King/AnimationPlayer
 @onready var leg_left: Node3D = $LegPivotL
 @onready var leg_right: Node3D = $LegPivotR
 @onready var shape_stand: CollisionShape3D = $CollisionShape3D
@@ -238,7 +239,7 @@ func _update_arms(delta: float) -> void:
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	var next_anim: StringName = &"relax"
 	if is_wall_running:
-		next_anim = &"rest" if wall_side < 0.0 else &"rest"
+		next_anim = &"rest"
 	elif is_sliding:
 		next_anim = &"rest"
 	elif not is_on_floor():
@@ -246,6 +247,7 @@ func _update_arms(delta: float) -> void:
 
 	if next_anim != current_anim:
 		arms_anim.play(next_anim, 0.18)
+		king_anim.play("Idle_Neutral")
 		current_anim = next_anim
 	
 	var bob_life: float = sin(bob_phase * 2.0) * 0.012 * bob_fade
