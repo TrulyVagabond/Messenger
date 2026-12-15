@@ -1,8 +1,18 @@
 [gd_scene format=3 uid="uid://bc54kxad1y3xx"]
 
 [ext_resource type="PackedScene" uid="uid://gvtrnn10kxyk" path="res://scenes/player/player.tscn" id="1_1otqj"]
+[ext_resource type="PackedScene" uid="uid://1j1r4acn2ll2" path="res://scenes/props/stylized_mosque.glb" id="2_xj785"]
+[ext_resource type="PackedScene" uid="uid://db0inxpd6nt64" path="res://scenes/props/ara.glb" id="3_aecil"]
+[ext_resource type="PackedScene" uid="uid://du6d568a4dtmo" path="res://scenes/props/minaret_v2.glb" id="4_f3lvd"]
+[ext_resource type="PackedScene" uid="uid://db8e4nc17faos" path="res://scenes/props/stone_mosque.glb" id="5_07t85"]
+[ext_resource type="PackedScene" uid="uid://c8ao0to63p4md" path="res://scenes/props/mountains.glb" id="6_37jq2"]
+[ext_resource type="PackedScene" uid="uid://c3bum0nyid6qe" path="res://scenes/props/arabic_city.glb" id="7_gak4i"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aecil"]
+albedo_color = Color(0.98250645, 0.9863774, 0.46767256, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_was4f"]
+material = SubResource("StandardMaterial3D_aecil")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_was4f"]
 
@@ -25,11 +35,11 @@ sky = SubResource("Sky_p6na8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor" unique_id=961920382]
-transform = Transform3D(100, 0, 0, 0, 0.5, 0, 0, 0, 100, 0, 0, 0)
+transform = Transform3D(1000, 0, 0, 0, 0.5, 0, 0, 0, 1000, 0, 0, 0)
 mesh = SubResource("BoxMesh_was4f")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor" unique_id=928574370]
-transform = Transform3D(100, 0, 0, 0, 0.5, 0, 0, 0, 100, 0, 0, 0)
+transform = Transform3D(1000, 0, 0, 0, 0.5, 0, 0, 0, 1000, 0, 0, 0)
 shape = SubResource("BoxShape3D_was4f")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=938909898]
@@ -42,4 +52,41 @@ shadow_enabled = true
 environment = SubResource("Environment_wra14")
 
 [node name="Player" parent="." unique_id=1392042567 instance=ExtResource("1_1otqj")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13307357, 0)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -53.372017, 0.13307357, 0.046639442)
+
+[node name="Mosque" parent="." unique_id=1761619565 instance=ExtResource("2_xj785")]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, -7.127144, 1.369, 0)
+
+[node name="Ara" parent="." unique_id=1247877397 instance=ExtResource("3_aecil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.645255, -2.4560304, 27.619976)
+visible = false
+
+[node name="Minaret" parent="." unique_id=171473003 instance=ExtResource("4_f3lvd")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 0, 0.050210714, 78.47749)
+visible = false
+
+[node name="Minaret2" parent="." unique_id=1870109309 instance=ExtResource("4_f3lvd")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 79.3893, 0.050210714, 0.20993042)
+visible = false
+
+[node name="Minaret3" parent="." unique_id=40874682 instance=ExtResource("4_f3lvd")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, -0.57964325, 0.050210714, -77.457726)
+visible = false
+
+[node name="Minaret4" parent="." unique_id=405376856 instance=ExtResource("4_f3lvd")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, -80.08914, 0.050210714, -1.6786575)
+visible = false
+
+[node name="small mosque" parent="." unique_id=978839934 instance=ExtResource("5_07t85")]
+transform = Transform3D(-1.3113415e-06, 0, 29.999998, 0, 29.999998, 0, -29.999998, 0, -1.3113415e-06, -81.845436, -0.31819725, 19.04744)
+visible = false
+
+[node name="Mountain" parent="." unique_id=1167728344 instance=ExtResource("6_37jq2")]
+transform = Transform3D(20, 0, 0, 0, 20, 0, 0, 0, 20, 136.80098, -1.2081757, 241)
+visible = false
+
+[node name="Sketchfab_Scene" parent="." unique_id=1563825124 instance=ExtResource("7_gak4i")]
+transform = Transform3D(-8.742278e-07, 0, -20, 0, 20, 0, 20, 0, -8.742278e-07, 329.7749, 0.5511627, 0)
+visible = false
+
+[editable path="Mosque"]
