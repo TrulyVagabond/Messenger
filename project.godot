@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Messenger"
-run/main_scene="uid://cvke3bfjuyg4w"
+run/main_scene="uid://bc54kxad1y3xx"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
